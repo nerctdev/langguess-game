@@ -1,0 +1,15 @@
+{
+  "name": "langguess-game",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Identify languages from around the world — a fun educational game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

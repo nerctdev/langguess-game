@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Challenge yourself to identify languages from around the world!">
+<meta name="theme-color" content="#0a0a1a">
+<title>LangGuess Game 🌍</title>
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root {
+  --c-orange: #ff6b35;
+  --c-pink: #e91e63;
+  --c-purple: #9c27b0;
+  --c-violet: #673ab7;
+  --c-bg: #0a0a1a;
+  --c-bg2: #1a0a2e;
+  --c-surface: rgba(255, 255, 255, 0.06);
+  --c-surface-hover: rgba(255, 255, 255, 0.12);
+  --c-text: #f0eef5;
+  --c-text-dim: rgba(240, 238, 245, 0.6);
+  --c-correct: #4caf50;
+  --c-wrong: #f44336;
+  --c-glow-orange: rgba(255, 107, 53, 0.3);
+  --c-glow-pink: rgba(233, 30, 99, 0.3);
+  --c-glow-purple: rgba(156, 39, 176, 0.3);
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', monospace;
+  --text-xs: clamp(0.69rem, 0.65rem + 0.2vw, 0.75rem);
+  --text-sm: clamp(0.83rem, 0.78rem + 0.25vw, 0.9rem);
+  --text-base: clamp(1rem, 0.92rem + 0.4vw, 1.125rem);
+  --text-lg: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+  --text-2xl: clamp(2rem, 1.4rem + 3vw, 3.5rem);
+  --text-3xl: clamp(2.5rem, 1.8rem + 4vw, 4.5rem);
+  --space-xs: clamp(4px, 0.8vw, 8px);
+  --space-sm: clamp(8px, 1.6vw, 16px);
+  --space-md: clamp(16px, 2.4vw, 24px);
+  --space-lg: clamp(24px, 3.2vw, 40px);
+  --space-xl: clamp(32px, 4.8vw, 64px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+/* ============================================================
+   RESET / BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font);
+  background: var(--c-bg);
+  color: var(--c-text);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button:focus-visible { outline: 2px solid var(--c-orange); outline-offset: 2px; }
+img { display: block; max-width: 100%; }
+
+/* ============================================================
+   GLOBE BACKGROUND
+   ============================================================ */
+.globe-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(135deg, var(--c-bg) 0%, var(--c-bg2) 50%, #12082a 100%);
+}
+.globe-bg::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background:
+    radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,0.15), transparent),
+    radial-gradient(2px 2px at 40% 70%, rgba(255,255,255,0.12), transparent),
+    radial-gradient(1px 1px at 60% 20%, rgba(255,255,255,0.18), transparent),
+    radial-gradient(2px 2px at 80% 40%, rgba(255,255,255,0.10), transparent),
+    radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.14), transparent),
+    radial-gradient(1px 1px at 90% 60%, rgba(255,255,255,0.12), transparent),
+    radial-gradient(2px 2px at 50% 50%, rgba(255,255,255,0.08), transparent),
+    radial-gradient(1px 1px at 30% 10%, rgba(255,255,255,0.16), transparent),
+    radial-gradient(1px 1px at 70% 90%, rgba(255,255,255,0.10), transparent),
+    radial-gradient(2px 2px at 95% 15%, rgba(255,255,255,0.12), transparent),
+    radial-gradient(1px 1px at 5% 55%, rgba(255,255,255,0.08), transparent),
+    radial-gradient(1px 1px at 55% 5%, rgba(255,255,255,0.14), transparent),
+    radial-gradient(2px 2px at 45% 95%, rgba(255,255,255,0.10), transparent),
+    radial-gradient(1px 1px at 85% 75%, rgba(255,255,255,0.12), transparent),
+    radial-gradient(1px 1px at 15% 45%, rgba(255,255,255,0.08), transparent);
+  animation: starDrift 120s linear infinite;
+}
+@keyframes starDrift {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(10%, 10%); }
+}
+
+/* Globe rings */
+.globe-rings {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(80vmin, 500px);
+  height: min(80vmin, 500px);
+  transform: translate(-50%, -50%);
+}
+.globe-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  opacity: 0.4;
+}
+.globe-ring:nth-child(1) {
+  border-image: linear-gradient(135deg, var(--c-orange), transparent 60%) 1;
+  animation: spin 20s linear infinite;
+}
+.globe-ring:nth-child(2) {
+  inset: 8%;
+  border-image: linear-gradient(225deg, var(--c-pink), transparent 60%) 1;
+  animation: spin 30s linear infinite reverse;
+}
+.globe-ring:nth-child(3) {
+  inset: 16%;
+  border-image: linear-gradient(315deg, var(--c-purple), transparent 60%) 1;
+  animation: spin 25s linear infinite;
+}
+.globe-ring:nth-child(4) {
+  inset: 24%;
+  border-image: linear-gradient(45deg, var(--c-violet), transparent 60%) 1;
+  animation: spin 35s linear infinite reverse;
+}
+.globe-ring:nth-child(5) {
+  inset: 32%;
+  border: 0;
+  background: radial-gradient(circle, var(--c-glow-orange) 0%, transparent 70%);
+  opacity: 0.15;
+  animation: pulseGlow 4s ease-in-out infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.12; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(1.1); }
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--safe-t) var(--safe-l) var(--safe-b) var(--safe-r);
+}
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 600px;
+  padding: var(--space-md);
+  flex-direction: column;
+  align-items: center;
+}
+.screen.active { display: flex; }
+
+/* ============================================================
+   START SCREEN
+   ============================================================ */
+.start-screen { text-align: center; gap: var(--space-lg); padding-top: var(--space-xl); }
+.logo {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--c-orange), var(--c-pink), var(--c-purple));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  animation: fadeSlideUp 0.8s ease-out;
+}
+.logo-sub {
+  font-size: var(--text-base);
+  color: var(--c-text-dim);
+  max-width: 400px;
+  margin-inline: auto;
+  animation: fadeSlideUp 0.8s ease-out 0.15s both;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-xl);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  border-radius: 50px;
+  background: linear-gradient(135deg, var(--c-orange), var(--c-pink));
+  color: #fff;
+  box-shadow: 0 4px 24px var(--c-glow-orange);
+  transition: transform 0.2s, box-shadow 0.2s;
+  min-height: 52px;
+  touch-action: manipulation;
+}
+.btn-primary:hover, .btn-primary:focus-visible {
+  transform: scale(1.05);
+  box-shadow: 0 6px 32px var(--c-glow-pink);
+}
+.btn-primary:active { transform: scale(0.97); }
+
+.start-meta {
+  display: flex;
+  gap: var(--space-lg);
+  font-size: var(--text-sm);
+  color: var(--c-text-dim);
+  animation: fadeSlideUp 0.8s ease-out 0.3s both;
+}
+.start-meta span { display: flex; align-items: center; gap: var(--space-xs); }
+.start-high-score {
+  font-size: var(--text-sm);
+  color: var(--c-text-dim);
+  animation: fadeSlideUp 0.8s ease-out 0.45s both;
+}
+.start-high-score strong { color: var(--c-orange); }
+
+/* ============================================================
+   GAME SCREEN
+   ============================================================ */
+.game-screen { gap: var(--space-md); padding-top: var(--safe-t); }
+
+/* Status bar */
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: var(--space-sm);
+}
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.stat-label {
+  font-size: var(--text-xs);
+  color: var(--c-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.stat-value {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stat-value.score { color: var(--c-orange); }
+.stat-value.streak { color: var(--c-pink); }
+.stat-value.round { color: var(--c-purple); }
+
+/* Timer */
+.timer-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.timer-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c-surface);
+  overflow: hidden;
+}
+.timer-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--c-orange), var(--c-pink));
+  transition: width 0.3s linear;
+}
+.timer-fill.warning { background: linear-gradient(90deg, #ffc107, var(--c-orange)); }
+.timer-fill.danger { background: var(--c-wrong); animation: timerPulse 0.5s ease-in-out infinite; }
+@keyframes timerPulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0.4; }
+}
+.timer-text {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 2.4em;
+  text-align: end;
+  color: var(--c-text-dim);
+}
+.timer-text.warning { color: #ffc107; }
+.timer-text.danger { color: var(--c-wrong); }
+
+/* Progress bar */
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--c-surface);
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--c-orange), var(--c-pink), var(--c-purple));
+  transition: width 0.5s ease-out;
+}
+
+/* Question card */
+.question-card {
+  width: 100%;
+  background: var(--c-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  text-align: center;
+  animation: fadeSlideUp 0.4s ease-out;
+}
+.question-text {
+  font-size: var(--text-xl);
+  line-height: 1.5;
+  margin-bottom: var(--space-md);
+  word-break: break-word;
+  font-weight: 600;
+}
+.question-hint {
+  font-size: var(--text-sm);
+  color: var(--c-text-dim);
+  margin-bottom: var(--space-sm);
+}
+.question-hint strong { color: var(--c-orange); }
+
+/* Fun fact (revealed after answer) */
+.fun-fact {
+  width: 100%;
+  background: var(--c-surface);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  font-size: var(--text-sm);
+  color: var(--c-text-dim);
+  text-align: center;
+  animation: fadeSlideUp 0.3s ease-out;
+  display: none;
+}
+.fun-fact.visible { display: block; }
+.fun-fact .label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--c-purple);
+  display: block;
+  margin-bottom: var(--space-xs);
+}
+.fun-fact strong { color: var(--c-text); }
+
+/* Options grid */
+.options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+  width: 100%;
+}
+.option-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: var(--space-md) var(--space-sm);
+  min-height: 56px;
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.option-btn:hover, .option-btn:focus-visible {
+  background: var(--c-surface-hover);
+  border-color: rgba(255,255,255,0.15);
+}
+.option-btn:active { transform: scale(0.97); }
+.option-btn .key-hint {
+  font-size: var(--text-xs);
+  color: var(--c-text-dim);
+  font-weight: 400;
+}
+.option-btn.correct {
+  background: rgba(76, 175, 80, 0.2);
+  border-color: var(--c-correct);
+  animation: popCorrect 0.4s ease-out;
+}
+.option-btn.wrong {
+  background: rgba(244, 67, 54, 0.2);
+  border-color: var(--c-wrong);
+  animation: shake 0.4s ease-out;
+}
+.option-btn.disabled {
+  pointer-events: none;
+  opacity: 0.5;
+}
+.option-btn.reveal-correct {
+  border-color: var(--c-correct);
+  background: rgba(76, 175, 80, 0.1);
+}
+@keyframes popCorrect {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   RESULT SCREEN
+   ============================================================ */
+.result-screen { gap: var(--space-lg); text-align: center; padding-top: var(--space-xl); }
+.result-title {
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--c-orange), var(--c-pink), var(--c-purple));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: fadeSlideUp 0.6s ease-out;
+}
+
+/* Result card */
+.result-card {
+  width: 100%;
+  max-width: 380px;
+  background: linear-gradient(135deg, rgba(255,107,53,0.08), rgba(156,39,176,0.08));
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-xl);
+  padding: var(--space-xl) var(--space-lg);
+  animation: fadeSlideUp 0.6s ease-out 0.15s both;
+}
+.result-card-header {
+  font-size: var(--text-sm);
+  color: var(--c-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: var(--space-md);
+}
+.result-score {
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(135deg, var(--c-orange), var(--c-pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.result-score-label {
+  font-size: var(--text-xs);
+  color: var(--c-text-dim);
+  margin-top: var(--space-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.result-stat-value {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.result-stat-label {
+  font-size: var(--text-xs);
+  color: var(--c-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.result-stat-value.accuracy { color: var(--c-correct); }
+.result-stat-value.best-streak { color: var(--c-pink); }
+.result-stat-value.total { color: var(--c-purple); }
+
+.result-message {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  margin-top: var(--space-sm);
+  animation: fadeSlideUp 0.6s ease-out 0.3s both;
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+  max-width: 380px;
+  animation: fadeSlideUp 0.6s ease-out 0.45s both;
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  min-height: 48px;
+  border-radius: 50px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  background: var(--c-surface);
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: background 0.2s, border-color 0.2s;
+  touch-action: manipulation;
+}
+.btn-secondary:hover, .btn-secondary:focus-visible {
+  background: var(--c-surface-hover);
+  border-color: rgba(255,255,255,0.2);
+}
+.btn-secondary:active { transform: scale(0.97); }
+
+.result-new-high {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: #ffc107;
+  animation: pulseGlow 2s ease-in-out infinite;
+}
+
+/* ============================================================
+   LEADERBOARD (embedded in result screen)
+   ============================================================ */
+.leaderboard {
+  width: 100%;
+  max-width: 380px;
+  animation: fadeSlideUp 0.6s ease-out 0.3s both;
+}
+.leaderboard-title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--c-text-dim);
+  margin-bottom: var(--space-sm);
+  text-align: center;
+}
+.leaderboard-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.leaderboard-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  font-size: var(--text-sm);
+}
+.leaderboard-rank {
+  font-weight: 700;
+  color: var(--c-text-dim);
+  min-width: 2em;
+}
+.leaderboard-item:nth-child(1) .leaderboard-rank { color: #ffc107; }
+.leaderboard-item:nth-child(2) .leaderboard-rank { color: #b0bec5; }
+.leaderboard-item:nth-child(3) .leaderboard-rank { color: #cd7f32; }
+.leaderboard-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.leaderboard-meta {
+  font-size: var(--text-xs);
+  color: var(--c-text-dim);
+}
+.leaderboard-empty {
+  text-align: center;
+  color: var(--c-text-dim);
+  font-size: var(--text-sm);
+  padding: var(--space-md);
+}
+.leaderboard-new-entry {
+  position: relative;
+}
+.leaderboard-new-entry::after {
+  content: 'NEW';
+  position: absolute;
+  inset-inline-end: -2px;
+  top: -2px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--c-orange);
+  background: rgba(255,107,53,0.15);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   CONFETTI CANVAS
+   ============================================================ */
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* ============================================================
+   MUTE BUTTON
+   ============================================================ */
+.btn-mute {
+  position: fixed;
+  top: calc(var(--safe-t) + var(--space-sm));
+  inset-inline-end: calc(var(--safe-r) + var(--space-sm));
+  z-index: 10;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--c-surface);
+  backdrop-filter: blur(8px);
+  font-size: var(--text-lg);
+  transition: background 0.2s;
+}
+.btn-mute:hover { background: var(--c-surface-hover); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 420px) {
+  .options-grid { grid-template-columns: 1fr 1fr; gap: var(--space-xs); }
+  .option-btn { padding: var(--space-sm) var(--space-xs); min-height: 48px; font-size: var(--text-xs); }
+  .question-card { padding: var(--space-md); }
+  .result-stats { gap: var(--space-sm); }
+}
+@media (min-width: 768px) {
+  .screen { max-width: 640px; }
+  .options-grid { gap: var(--space-md); }
+  .option-btn { min-height: 64px; font-size: var(--text-base); }
+}
+@media (min-width: 1280px) {
+  .screen { max-width: 680px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); border: 0;
+}
+</style>
+</head>
+<body>
+
+<div class="globe-bg" aria-hidden="true">
+  <div class="globe-rings" aria-hidden="true">
+    <div class="globe-ring"></div>
+    <div class="globe-ring"></div>
+    <div class="globe-ring"></div>
+    <div class="globe-ring"></div>
+    <div class="globe-ring"></div>
+  </div>
+</div>
+
+<button class="btn-mute" id="muteBtn" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+<div class="app" id="app" role="main">
+
+  <!-- ===== START SCREEN ===== -->
+  <section class="screen start-screen active" id="startScreen" aria-label="Welcome">
+    <h1 class="logo">LangGuess</h1>
+    <p class="logo-sub">Identify languages from around the world. How many can you name?</p>
+    <button class="btn-primary" id="startBtn">🚀 Start Game</button>
+    <div class="start-meta">
+      <span>🌍 <span id="langCount">30</span>+ Languages</span>
+      <span>⏱️ <span id="roundCount">10</span> Rounds</span>
+    </div>
+    <p class="start-high-score" id="startHighScore">🏆 Best: <strong>0</strong></p>
+  </section>
+
+  <!-- ===== GAME SCREEN ===== -->
+  <section class="screen game-screen" id="gameScreen" aria-label="Game">
+    <div class="status-bar">
+      <div class="stat-item">
+        <span class="stat-label">Score</span>
+        <span class="stat-value score" id="scoreDisplay">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Streak</span>
+        <span class="stat-value streak" id="streakDisplay">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Round</span>
+        <span class="stat-value round" id="roundDisplay">1/10</span>
+      </div>
+    </div>
+
+    <div class="timer-wrap">
+      <div class="timer-bar">
+        <div class="timer-fill" id="timerFill" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+      </div>
+      <span class="timer-text" id="timerText">15s</span>
+    </div>
+
+    <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="question-card" id="questionCard">
+      <div class="question-text" id="questionText" dir="auto" lang="und">...</div>
+      <div class="question-hint" id="questionHint">📍 Region: <strong>...</strong></div>
+    </div>
+
+    <div class="fun-fact" id="funFact">
+      <span class="label">💡 Did you know?</span>
+      <span id="funFactText"></span>
+    </div>
+
+    <div class="options-grid" id="optionsGrid" role="group" aria-label="Answer options">
+      <button class="option-btn" data-index="0"><span class="answer-text" id="optText0"></span><span class="key-hint">1</span></button>
+      <button class="option-btn" data-index="1"><span class="answer-text" id="optText1"></span><span class="key-hint">2</span></button>
+      <button class="option-btn" data-index="2"><span class="answer-text" id="optText2"></span><span class="key-hint">3</span></button>
+      <button class="option-btn" data-index="3"><span class="answer-text" id="optText3"></span><span class="key-hint">4</span></button>
+    </div>
+  </section>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <section class="screen result-screen" id="resultScreen" aria-label="Results">
+    <h2 class="result-title" id="resultTitle">Game Over!</h2>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-card-header">🏆 Final Score</div>
+      <div class="result-score" id="resultScore">0</div>
+      <div class="result-score-label">points</div>
+
+      <div class="result-stats">
+        <div>
+          <div class="result-stat-value accuracy" id="resultAccuracy">0%</div>
+          <div class="result-stat-label">Accuracy</div>
+        </div>
+        <div>
+          <div class="result-stat-value best-streak" id="resultBestStreak">0</div>
+          <div class="result-stat-label">Best Streak</div>
+        </div>
+        <div>
+          <div class="result-stat-value total" id="resultCorrect">0/10</div>
+          <div class="result-stat-label">Correct</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="result-message" id="resultMessage">Nice work! 🎉</p>
+
+    <div class="leaderboard" id="leaderboard">
+      <h3 class="leaderboard-title">🏅 Global Leaderboard</h3>
+      <ol class="leaderboard-list" id="leaderboardList">
+        <li class="leaderboard-empty">No scores yet. Be the first!</li>
+      </ol>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn-primary" id="playAgainBtn">🔄 Play Again</button>
+      <button class="btn-secondary" id="shareBtn">📤 Share Result</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   i18n — structured translation object (English)
+   ============================================================ */
+const i18n = {
+  lang: 'en',
+  start: {
+    title: 'LangGuess',
+    subtitle: 'Identify languages from around the world. How many can you name?',
+    startBtn: '🚀 Start Game',
+    languages: 'Languages',
+    rounds: 'Rounds',
+    best: 'Best',
+  },
+  game: {
+    score: 'Score',
+    streak: 'Streak',
+    round: 'Round',
+    region: 'Region',
+    funFact: '💡 Did you know?',
+    correct: 'Correct!',
+    wrong: 'Not quite!',
+    timeUp: "Time's up!",
+  },
+  result: {
+    title: 'Game Over!',
+    finalScore: '🏆 Final Score',
+    points: 'points',
+    accuracy: 'Accuracy',
+    bestStreak: 'Best Streak',
+    correct: 'Correct',
+    playAgain: '🔄 Play Again',
+    share: '📤 Share Result',
+    leaderboard: '🏅 Global Leaderboard',
+    emptyLeaderboard: 'No scores yet. Be the first!',
+    newHighScore: '🎉 New High Score!',
+    messages: {
+      100: 'Perfect score! You are a language genius! 🌟',
+      80: 'Amazing! You really know your languages! 🎉',
+      60: 'Great job! You know quite a few! 👏',
+      40: 'Not bad! Keep practicing! 💪',
+      0: 'Good try! The world has so many languages! 🌍',
+    },
+  },
+  share: {
+    text: "I scored {score} points on LangGuess Game with {accuracy}% accuracy! Can you beat me? 🏆🌍",
+  },
+  mute: { on: 'Mute sounds', off: 'Unmute sounds' },
+};
+
+/* ============================================================
+   LANGUAGE DATA
+   ============================================================ */
+const LANGUAGES = [
+  { name: 'Spanish',     text: 'El conocimiento es la llave que abre todas las puertas del mundo.',   region: 'Europe',      fact: 'Spanish is the world\'s second most spoken native language with over 485 million speakers.' },
+  { name: 'Mandarin',    text: '知识是打开世界所有大门的钥匙。',                                          region: 'Asia',        fact: 'Mandarin has over 920 million native speakers — more than any other language in the world.' },
+  { name: 'Arabic',      text: 'المعرفة هي المفتاح الذي يفتح جميع أبواب العالم.',                         region: 'Middle East', fact: 'Arabic has at least 30 distinct dialects, some of which are mutually unintelligible.' },
+  { name: 'Hindi',       text: 'ज्ञान वह चाबी है जो दुनिया के सभी दरवाजे खोलती है।',                     region: 'Asia',        fact: 'Hindi is written in the Devanagari script and shares many words with Sanskrit.' },
+  { name: 'French',      text: 'La connaissance est la clé qui ouvre toutes les portes du monde.',     region: 'Europe',      fact: 'French is an official language in 29 countries across 5 continents.' },
+  { name: 'Russian',     text: 'Знание — это ключ, открывающий все двери мира.',                       region: 'Europe/Asia', fact: 'Russian uses the Cyrillic alphabet and is the largest native language in Europe.' },
+  { name: 'Japanese',    text: '知識は世界のすべての扉を開く鍵である。',                                   region: 'Asia',        fact: 'Japanese uses three writing systems: hiragana, katakana, and kanji (Chinese characters).' },
+  { name: 'German',      text: 'Wissen ist der Schlüssel, der alle Türen der Welt öffnet.',            region: 'Europe',      fact: 'German is famous for its compound nouns — like Donaudampfschifffahrtsgesellschaftskapitän.' },
+  { name: 'Portuguese',  text: 'O conhecimento é a chave que abre todas as portas do mundo.',          region: 'Europe',      fact: 'Portuguese is the official language of 9 countries including Brazil, with over 230 million speakers.' },
+  { name: 'Italian',     text: 'La conoscenza è la chiave che apre tutte le porte del mondo.',         region: 'Europe',      fact: 'Italian is considered the closest Romance language to Latin.' },
+  { name: 'Turkish',     text: 'Bilgi, dünyanın bütün kapılarını açan anahtardır.',                    region: 'Europe/Asia', fact: 'Turkish is an agglutinative language — long words are formed by stacking suffixes.' },
+  { name: 'Korean',      text: '지식은 세상의 모든 문을 여는 열쇠입니다.',                                 region: 'Asia',        fact: 'The Korean alphabet Hangul was created in the 15th century and is considered one of the most logical writing systems.' },
+  { name: 'Vietnamese',  text: 'Kiến thức là chìa khóa mở mọi cánh cửa của thế giới.',                   region: 'Asia',        fact: 'Vietnamese uses the Latin alphabet with added diacritics for tones and sounds.' },
+  { name: 'Thai',        text: 'ความรู้คือกุญแจที่เปิดประตูทุกบานของโลก',                                region: 'Asia',        fact: 'Thai has 44 consonants, 15 vowel symbols, and 5 tones that change word meaning.' },
+  { name: 'Dutch',       text: 'Kennis is de sleutel die alle deuren van de wereld opent.',            region: 'Europe',      fact: 'Dutch is the closest major language to English, sharing many vocabulary roots.' },
+  { name: 'Polish',      text: 'Wiedza jest kluczem otwierającym wszystkie drzwi świata.',             region: 'Europe',      fact: 'Polish has 7 grammatical cases and famously difficult consonant clusters.' },
+  { name: 'Swedish',     text: 'Kunskap är nyckeln som öppnar alla dörrar i världen.',                 region: 'Europe',      fact: 'Swedish uses a pitch accent that distinguishes meaning between words that otherwise sound identical.' },
+  { name: 'Greek',       text: 'Η γνώση είναι το κλειδί που ανοίγει όλες τις πόρτες του κόσμου.',       region: 'Europe',      fact: 'Greek has been written in the Greek alphabet for over 2,800 years.' },
+  { name: 'Hebrew',      text: 'הידע הוא המפתח שפותח את כל דלתות העולם.',                               region: 'Middle East', fact: 'Hebrew was revived as a spoken language in the 19th century after being primarily liturgical for nearly 2,000 years.' },
+  { name: 'Swahili',     text: 'Elimu ni ufunguo unaofungua milango yote ya dunia.',                   region: 'Africa',      fact: 'Swahili is a Bantu language with significant Arabic loanwords, spoken by over 100 million people.' },
+  { name: 'Zulu',        text: 'Ulwazi yisihluthulelo esivula yonke iminyango yomhlaba.',              region: 'Africa',      fact: 'Zulu uses click consonants represented by letters like c, q, and x.' },
+  { name: 'Icelandic',   text: 'Þekking er lykillinn sem opnar allar dyr heimsins.',                   region: 'Europe',      fact: 'Icelandic has changed so little since medieval times that speakers can still read 12th-century sagas.' },
+  { name: 'Finnish',     text: 'Tieto on avain, joka avaa kaikki maailman ovet.',                      region: 'Europe',      fact: 'Finnish has 15 grammatical cases and no grammatical gender or future tense.' },
+  { name: 'Hungarian',   text: 'A tudás az a kulcs, amely a világ összes ajtaját kinyitja.',           region: 'Europe',      fact: 'Hungarian is part of the Uralic language family, unrelated to most European languages.' },
+  { name: 'Czech',       text: 'Vědění je klíč, který otevírá všechny dveře světa.',                   region: 'Europe',      fact: 'Czech and Slovak are mutually intelligible, much like American and British English.' },
+  { name: 'Romanian',    text: 'Cunoașterea este cheia care deschide toate ușile lumii.',              region: 'Europe',      fact: 'Romanian is the only Romance language that survived in Eastern Europe, surrounded by Slavic languages.' },
+  { name: 'Ukrainian',   text: 'Знання — це ключ, який відчиняє всі двері світу.',                     region: 'Europe',      fact: 'Ukrainian shares about 60% of its vocabulary with Belarusian and 38% with Polish.' },
+  { name: 'Malay',       text: 'Ilmu adalah kunci yang membuka semua pintu dunia.',                    region: 'Asia',        fact: 'Malay is the basis of Indonesian — together they have over 250 million speakers.' },
+  { name: 'Tagalog',     text: 'Ang kaalaman ay susi na nagbubukas ng lahat ng pinto ng mundo.',       region: 'Asia',        fact: 'Tagalog uses many Spanish loanwords due to over 300 years of Spanish colonization.' },
+  { name: 'Bengali',     text: 'জ্ঞান হল সেই চাবি যা বিশ্বের সমস্ত দরজা খোলে।',                        region: 'Asia',        fact: 'Bengali is the 7th most spoken language in the world with over 230 million speakers.' },
+];
+
+/* ============================================================
+   SOUND ENGINE — Web Audio API
+   ============================================================ */
+const Sound = (() => {
+  let ctx = null;
+  let muted = false;
+  const tryInit = () => {
+    if (!ctx) {
+      try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+    }
+    if (ctx?.state === 'suspended') ctx.resume();
+  };
+  const playTone = (freq, duration, type, gainVal = 0.12) => {
+    if (muted || !ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + duration);
+    } catch (_) {}
+  };
+  return {
+    init: tryInit,
+    get muted() { return muted; },
+    toggle() { muted = !muted; return muted; },
+    play(name) {
+      tryInit();
+      switch (name) {
+        case 'correct':
+          playTone(523.25, 0.1, 'sine', 0.1);
+          setTimeout(() => playTone(659.25, 0.1, 'sine', 0.1), 100);
+          setTimeout(() => playTone(783.99, 0.2, 'sine', 0.1), 200);
+          break;
+        case 'wrong':
+          playTone(300, 0.15, 'sawtooth', 0.06);
+          setTimeout(() => playTone(220, 0.25, 'sawtooth', 0.06), 150);
+          break;
+        case 'tick':
+          playTone(880, 0.05, 'sine', 0.04);
+          break;
+        case 'timeUp':
+          playTone(440, 0.1, 'square', 0.06);
+          setTimeout(() => playTone(330, 0.1, 'square', 0.06), 120);
+          setTimeout(() => playTone(220, 0.2, 'square', 0.06), 240);
+          break;
+        case 'gameOver':
+          [523, 493, 440, 349, 330].forEach((f, i) => {
+            setTimeout(() => playTone(f, 0.2, 'sine', 0.08), i * 150);
+          });
+          break;
+        case 'perfect':
+          [523, 659, 784, 1047].forEach((f, i) => {
+            setTimeout(() => playTone(f, 0.15, 'sine', 0.1), i * 120);
+          });
+          break;
+        case 'click':
+          playTone(600, 0.04, 'sine', 0.04);
+          break;
+      }
+    },
+  };
+})();
+
+/* ============================================================
+   CONFETTI — Canvas particle system
+   ============================================================ */
+const Confetti = (() => {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let running = false;
+  let rafId = null;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const COLORS = ['#ff6b35', '#e91e63', '#9c27b0', '#ffc107', '#4caf50', '#03a9f4', '#ff5722', '#e040fb'];
+
+  class Particle {
+    constructor() {
+      this.x = canvas.width * 0.1 + Math.random() * canvas.width * 0.8;
+      this.y = canvas.height * 0.1 + Math.random() * canvas.height * 0.3;
+      this.vx = (Math.random() - 0.5) * 8;
+      this.vy = Math.random() * -8 - 4;
+      this.gravity = 0.15 + Math.random() * 0.1;
+      this.rotation = Math.random() * 360;
+      this.rotSpeed = (Math.random() - 0.5) * 10;
+      this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.size = 4 + Math.random() * 6;
+      this.shape = Math.random() > 0.5 ? 'rect' : 'circle';
+      this.opacity = 1;
+      this.decay = 0.005 + Math.random() * 0.01;
+    }
+    update() {
+      this.vy += this.gravity;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.rotation += this.rotSpeed;
+      this.opacity -= this.decay;
+    }
+    draw(ctx) {
+      if (this.opacity <= 0) return;
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.rotate((this.rotation * Math.PI) / 180);
+      ctx.globalAlpha = Math.max(this.opacity, 0);
+      ctx.fillStyle = this.color;
+      if (this.shape === 'rect') {
+        ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function burst(count = 80) {
+    for (let i = 0; i < count; i++) particles.push(new Particle());
+    if (!running) { running = true; loop(); }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      particles[i].update();
+      particles[i].draw(ctx);
+      if (particles[i].opacity <= 0) particles.splice(i, 1);
+    }
+    if (particles.length === 0) {
+      running = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+
+  return { burst, stop() { running = false; cancelAnimationFrame(rafId); ctx.clearRect(0, 0, canvas.width, canvas.height); } };
+})();
+
+/* ============================================================
+   GAME STATE
+   ============================================================ */
+const TOTAL_ROUNDS = 10;
+const TIMER_SECONDS = 15;
+const LEADERBOARD_MAX = 10;
+
+const state = {
+  screen: 'start',
+  rounds: [],
+  currentRound: 0,
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  correct: 0,
+  answered: false,
+  timer: TIMER_SECONDS,
+  timerInterval: null,
+  totalQuestions: TOTAL_ROUNDS,
+};
+
+/* ============================================================
+   DOM REFS
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const startScreen = $('startScreen');
+const gameScreen  = $('gameScreen');
+const resultScreen = $('resultScreen');
+
+/* ============================================================
+   LOCAL STORAGE — Leaderboard
+   ============================================================ */
+const Storage = {
+  key: 'langguess_leaderboard',
+  load() {
+    try {
+      const data = localStorage.getItem(this.key);
+      return data ? JSON.parse(data) : [];
+    } catch (_) { return []; }
+  },
+  save(scores) {
+    try {
+      localStorage.setItem(this.key, JSON.stringify(scores));
+    } catch (_) {}
+  },
+  add(entry) {
+    const scores = this.load();
+    scores.push(entry);
+    scores.sort((a, b) => b.score - a.score);
+    if (scores.length > LEADERBOARD_MAX) scores.length = LEADERBOARD_MAX;
+    this.save(scores);
+    return scores;
+  },
+  getRank(score) {
+    const scores = this.load();
+    if (scores.length < LEADERBOARD_MAX) return scores.length + 1;
+    return score > (scores[scores.length - 1]?.score || 0) ? scores.length : -1;
+  },
+};
+
+/* ============================================================
+   SCREEN MANAGEMENT
+   ============================================================ */
+function showScreen(name) {
+  state.screen = name;
+  [startScreen, gameScreen, resultScreen].forEach(el => el.classList.remove('active'));
+  if (name === 'start') startScreen.classList.add('active');
+  else if (name === 'game') gameScreen.classList.add('active');
+  else if (name === 'result') resultScreen.classList.add('active');
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getResultMessage(accuracy) {
+  if (accuracy === 100) return i18n.result.messages[100];
+  if (accuracy >= 80) return i18n.result.messages[80];
+  if (accuracy >= 60) return i18n.result.messages[60];
+  if (accuracy >= 40) return i18n.result.messages[40];
+  return i18n.result.messages[0];
+}
+
+/* ============================================================
+   GAME LOGIC
+   ============================================================ */
+function startGame() {
+  state.score = 0;
+  state.streak = 0;
+  state.bestStreak = 0;
+  state.correct = 0;
+  state.currentRound = 0;
+  state.answered = false;
+
+  // Pick random rounds from language pool
+  const pool = shuffle(LANGUAGES);
+  state.rounds = pool.slice(0, TOTAL_ROUNDS);
+
+  showScreen('game');
+  renderStatus();
+  nextRound();
+}
+
+function nextRound() {
+  if (state.currentRound >= TOTAL_ROUNDS) {
+    endGame();
+    return;
+  }
+
+  state.answered = false;
+  const round = state.rounds[state.currentRound];
+  $('funFact').classList.remove('visible');
+  $('funFact').style.display = 'none';
+
+  // Build options: 1 correct + 3 random
+  const correctLang = round.name;
+  let others = LANGUAGES.filter(l => l.name !== correctLang);
+  others = shuffle(others).slice(0, 3);
+  const options = shuffle([correctLang, ...others.map(l => l.name)]);
+
+  round.options = options;
+  round.correctIndex = options.indexOf(correctLang);
+
+  renderQuestion(round);
+  renderStatus();
+  startTimer();
+}
+
+function renderQuestion(round) {
+  $('questionText').textContent = round.text;
+  $('questionHint').innerHTML = `📍 ${i18n.game.region}: <strong>${round.region}</strong>`;
+
+  for (let i = 0; i < 4; i++) {
+    const btn = document.querySelector(`.option-btn[data-index="${i}"]`);
+    $('optText' + i).textContent = round.options[i];
+    btn.className = 'option-btn';
+    btn.disabled = false;
+  }
+
+  // Animate card
+  $('questionCard').style.animation = 'none';
+  requestAnimationFrame(() => {
+    $('questionCard').style.animation = 'fadeSlideUp 0.4s ease-out';
+  });
+}
+
+function renderStatus() {
+  $('scoreDisplay').textContent = state.score;
+  $('streakDisplay').textContent = state.streak;
+  $('roundDisplay').textContent = `${Math.min(state.currentRound + 1, TOTAL_ROUNDS)}/${TOTAL_ROUNDS}`;
+  const pct = ((state.currentRound) / TOTAL_ROUNDS) * 100;
+  $('progressFill').style.width = pct + '%';
+  $('progressBar').setAttribute('aria-valuenow', Math.round(pct));
+}
+
+/* ============================================================
+   TIMER
+   ============================================================ */
+function startTimer() {
+  stopTimer();
+  state.timer = TIMER_SECONDS;
+  updateTimerDisplay();
+
+  state.timerInterval = setInterval(() => {
+    state.timer -= 0.1;
+    if (state.timer <= 0) {
+      state.timer = 0;
+      updateTimerDisplay();
+      handleTimeUp();
+      return;
+    }
+    updateTimerDisplay();
+    // Tick sound in last 5s
+    if (state.timer <= 5 && state.timer > 0 && Math.abs(state.timer - Math.round(state.timer * 10) / 10) < 0.05) {
+      Sound.play('tick');
+    }
+  }, 100);
+}
+
+function stopTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function updateTimerDisplay() {
+  const seconds = Math.max(0, Math.ceil(state.timer));
+  const fillPct = (state.timer / TIMER_SECONDS) * 100;
+  const fill = $('timerFill');
+  const text = $('timerText');
+
+  fill.style.width = fillPct + '%';
+  text.textContent = seconds + 's';
+
+  fill.className = 'timer-fill';
+  text.className = 'timer-text';
+  if (seconds <= 3) {
+    fill.classList.add('danger');
+    text.classList.add('danger');
+  } else if (seconds <= 6) {
+    fill.classList.add('warning');
+    text.classList.add('warning');
+  }
+
+  fill.setAttribute('aria-valuenow', Math.round(fillPct));
+}
+
+function handleTimeUp() {
+  if (state.answered) return;
+  state.answered = true;
+  Sound.play('timeUp');
+  revealAnswer(-1);
+}
+
+/* ============================================================
+   ANSWER HANDLING
+   ============================================================ */
+function selectAnswer(index) {
+  if (state.answered) return;
+  state.answered = true;
+
+  Sound.init();
+  Sound.play('click');
+
+  stopTimer();
+  const round = state.rounds[state.currentRound];
+  const isCorrect = index === round.correctIndex;
+
+  if (isCorrect) {
+    state.streak++;
+    state.correct++;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+    // Score: base 100 + time bonus (up to 50) + streak bonus
+    const timeBonus = Math.round((state.timer / TIMER_SECONDS) * 50);
+    const streakBonus = Math.min(state.streak - 1, 10) * 10;
+    const roundScore = 100 + timeBonus + streakBonus;
+    state.score += roundScore;
+
+    Sound.play('correct');
+    Confetti.burst(60);
+  } else {
+    state.streak = 0;
+    Sound.play('wrong');
+  }
+
+  revealAnswer(index, isCorrect);
+}
+
+function revealAnswer(selectedIndex, isCorrect) {
+  const round = state.rounds[state.currentRound];
+
+  // Style buttons
+  for (let i = 0; i < 4; i++) {
+    const btn = document.querySelector(`.option-btn[data-index="${i}"]`);
+    btn.disabled = true;
+    if (i === round.correctIndex) btn.classList.add('correct');
+    else if (i === selectedIndex && !isCorrect) btn.classList.add('wrong');
+    if (i !== round.correctIndex && i !== selectedIndex) btn.classList.add('disabled');
+  }
+
+  // Show fun fact
+  $('funFactText').textContent = round.fact;
+  $('funFact').style.display = 'block';
+  setTimeout(() => $('funFact').classList.add('visible'), 10);
+
+  renderStatus();
+
+  // Advance after delay
+  setTimeout(() => {
+    state.currentRound++;
+    nextRound();
+  }, 2000);
+}
+
+/* ============================================================
+   END GAME
+   ============================================================ */
+function endGame() {
+  stopTimer();
+  Sound.play('gameOver');
+
+  const accuracy = Math.round((state.correct / TOTAL_ROUNDS) * 100);
+  const isPerfect = accuracy === 100;
+  if (isPerfect) Sound.play('perfect');
+
+  // Check leaderboard
+  const scores = Storage.load();
+  let isHighScore = false;
+  if (scores.length < LEADERBOARD_MAX || state.score > (scores[scores.length - 1]?.score || 0)) {
+    isHighScore = true;
+  }
+
+  // Save score
+  const entry = {
+    score: state.score,
+    accuracy,
+    streak: state.bestStreak,
+    correct: state.correct,
+    total: TOTAL_ROUNDS,
+    date: Date.now(),
+  };
+  const newScores = Storage.add(entry);
+  const newEntryIndex = newScores.findIndex(s => s.score === entry.score && s.date === entry.date);
+
+  // Populate result screen
+  $('resultScore').textContent = state.score;
+  $('resultAccuracy').textContent = accuracy + '%';
+  $('resultBestStreak').textContent = state.bestStreak;
+  $('resultCorrect').textContent = `${state.correct}/${TOTAL_ROUNDS}`;
+  $('resultMessage').textContent = getResultMessage(accuracy);
+
+  // New high score indicator
+  let highScoreEl = document.querySelector('.result-new-high');
+  if (isHighScore && accuracy > 0) {
+    if (!highScoreEl) {
+      highScoreEl = document.createElement('p');
+      highScoreEl.className = 'result-new-high';
+      $('resultMessage').after(highScoreEl);
+    }
+    highScoreEl.textContent = i18n.result.newHighScore;
+  } else if (highScoreEl) {
+    highScoreEl.remove();
+  }
+
+  // Leaderboard
+  renderLeaderboard(newScores, newEntryIndex);
+
+  showScreen('result');
+  if (accuracy >= 80) Confetti.burst(100);
+
+  $('resultCard').style.animation = 'none';
+  requestAnimationFrame(() => {
+    $('resultCard').style.animation = 'fadeSlideUp 0.6s ease-out 0.15s both';
+  });
+}
+
+function renderLeaderboard(scores, highlightIndex) {
+  const list = $('leaderboardList');
+  if (!scores.length) {
+    list.innerHTML = `<li class="leaderboard-empty">${i18n.result.emptyLeaderboard}</li>`;
+    return;
+  }
+  list.innerHTML = scores.map((s, i) => {
+    const isNew = i === highlightIndex;
+    const dateStr = new Date(s.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return `<li class="leaderboard-item${isNew ? ' leaderboard-new-entry' : ''}">
+      <span class="leaderboard-rank">#${i + 1}</span>
+      <span>
+        <span class="leaderboard-score">${s.score}</span>
+        <span class="leaderboard-meta"> · ${s.accuracy}% · ${s.correct}/${s.total} · ${dateStr}</span>
+      </span>
+    </li>`;
+  }).join('');
+}
+
+/* ============================================================
+   SHARE
+   ============================================================ */
+async function shareResult() {
+  const accuracy = Math.round((state.correct / TOTAL_ROUNDS) * 100);
+  const text = i18n.share.text
+    .replace('{score}', state.score)
+    .replace('{accuracy}', accuracy);
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: 'LangGuess Game',
+        text,
+        url: window.location.href,
+      });
+    } else {
+      await navigator.clipboard.writeText(text);
+      // Visual feedback
+      const btn = $('shareBtn');
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+  } catch (_) {
+    // User cancelled or error — ignore
+  }
+}
+
+/* ============================================================
+   KEYBOARD NAVIGATION
+   ============================================================ */
+document.addEventListener('keydown', (e) => {
+  if (state.screen === 'game' && !state.answered) {
+    const key = e.key;
+    if (key >= '1' && key <= '4') {
+      e.preventDefault();
+      const index = parseInt(key) - 1;
+      selectAnswer(index);
+    }
+  }
+  if (state.screen === 'start' && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    startGame();
+  }
+  if (state.screen === 'result' && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    startGame();
+  }
+});
+
+/* ============================================================
+   EVENT BINDING
+   ============================================================ */
+$('startBtn').addEventListener('click', startGame);
+$('playAgainBtn').addEventListener('click', startGame);
+$('shareBtn').addEventListener('click', shareResult);
+
+$('muteBtn').addEventListener('click', () => {
+  const muted = Sound.toggle();
+  $('muteBtn').textContent = muted ? '🔇' : '🔊';
+  $('muteBtn').setAttribute('aria-label', muted ? i18n.mute.on : i18n.mute.off);
+});
+
+// Option button clicks
+document.querySelectorAll('.option-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const index = parseInt(btn.dataset.index);
+    Sound.init();
+    selectAnswer(index);
+  });
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init() {
+  // Update language count
+  $('langCount').textContent = LANGUAGES.length;
+  $('roundCount').textContent = TOTAL_ROUNDS;
+
+  // Show high score
+  const scores = Storage.load();
+  if (scores.length) {
+    $('startHighScore').innerHTML = `🏆 ${i18n.start.best}: <strong>${scores[0].score}</strong>`;
+  }
+
+  showScreen('start');
+
+  // Pre-warm audio context on first user interaction
+  const warmAudio = () => {
+    Sound.init();
+    document.removeEventListener('click', warmAudio);
+    document.removeEventListener('touchstart', warmAudio);
+  };
+  document.addEventListener('click', warmAudio);
+  document.addEventListener('touchstart', warmAudio);
+}
+
+init();
+</script>
+</body>
+</html>

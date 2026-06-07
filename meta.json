@@ -1,0 +1,11 @@
+{
+  "name": "LangGuess Game",
+  "slug": "langguess-game",
+  "description": "Challenge yourself to identify languages from around the world. A fun educational game for polyglots, travelers, and language lovers.",
+  "category": "luarbiasa",
+  "tech": "node+vite+vanilla",
+  "audience": "global",
+  "year": 2026,
+  "author": "nerct.dev",
+  "repo": "https://github.com/nerctdev/langguess-game"
+}
